@@ -104,7 +104,7 @@ export default function TransactionList({
                         <TrendingDown className="w-5 h-5 text-red-500 flex-shrink-0" />
                       )}
                       <h4 className="font-semibold text-primary truncate">
-                        {isIncome ? income.eventName : expense.description}
+                        {isIncome ? (income?.eventName || 'Sin nombre') : (expense?.description || 'Sin descripción')}
                       </h4>
                     </div>
 
@@ -119,9 +119,9 @@ export default function TransactionList({
                         <Badge
                           variant="secondary"
                           size="sm"
-                          className={getCategoryColor(isIncome ? income.category : expense.category, isIncome)}
+                          className={getCategoryColor(isIncome ? (income?.category || 'Otros') : (expense?.category || 'Otros'), isIncome)}
                         >
-                          {isIncome ? income.category : expense.category}
+                          {isIncome ? (income?.category || 'Otros') : (expense?.category || 'Otros')}
                         </Badge>
                       </div>
                     </div>
@@ -135,7 +135,7 @@ export default function TransactionList({
                       }`}
                     >
                       {isIncome ? '+' : '-'}
-                      {formatCurrency(isIncome ? income.amount : expense.amount)}
+                      {formatCurrency(isIncome ? (income?.amount || 0) : (expense?.amount || 0))}
                     </p>
 
                     {onDelete && (

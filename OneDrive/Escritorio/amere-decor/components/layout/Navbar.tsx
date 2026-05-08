@@ -77,10 +77,10 @@ export default function Navbar({ title }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-accent/30">
-      <div className="flex items-center justify-between px-6 py-4">
+    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-accent/30">
+      <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
         {/* Left: Logo, Title and Breadcrumb */}
-        <div className="flex items-center gap-4 flex-1">
+        <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
           <div className="hidden sm:block">
             <Image
               src="/logo-new.png"
@@ -90,8 +90,8 @@ export default function Navbar({ title }: NavbarProps) {
               className="object-contain"
             />
           </div>
-          <div>
-            <h1 className="text-2xl font-display font-semibold text-primary">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl font-display font-semibold text-primary truncate">
               {getPageTitle()}
             </h1>
             {getBreadcrumb()}
@@ -99,10 +99,10 @@ export default function Navbar({ title }: NavbarProps) {
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* Notifications */}
           <button className="relative p-2 rounded-full hover:bg-accent/20 transition-colors duration-200">
-            <Bell className="w-5 h-5 text-primary" />
+            <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             <span className="absolute top-1 right-1 w-2 h-2 bg-red-400 rounded-full"></span>
           </button>
 
@@ -110,13 +110,13 @@ export default function Navbar({ title }: NavbarProps) {
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-3 pl-4 border-l border-[#8E977D]/20 hover:bg-[#8E977D]/10 rounded-lg px-3 py-2 transition-all duration-200"
+              className="flex items-center gap-2 sm:gap-3 pl-2 sm:pl-4 border-l border-[#8E977D]/20 hover:bg-[#8E977D]/10 rounded-lg px-2 sm:px-3 py-2 transition-all duration-200"
             >
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium text-primary">{user?.name || 'Usuario'}</p>
+                <p className="text-sm font-medium text-primary truncate max-w-[150px]">{user?.name || 'Usuario'}</p>
                 <p className="text-xs text-primary/60">{getRoleLabel(user?.role || '')}</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8E977D] to-primary flex items-center justify-center text-white font-semibold">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#8E977D] to-primary flex items-center justify-center text-white font-semibold text-sm sm:text-base flex-shrink-0">
                 {user?.name?.charAt(0).toUpperCase() || 'U'}
               </div>
             </button>
@@ -125,8 +125,8 @@ export default function Navbar({ title }: NavbarProps) {
             {showProfileMenu && (
               <div className="absolute right-0 mt-2 w-56 bg-secondary/20 backdrop-blur-sm rounded-xl shadow-lg border border-[#8E977D]/20 overflow-hidden fade-in">
                 <div className="p-4 border-b border-[#8E977D]/10">
-                  <p className="text-sm font-medium text-primary">{user?.name}</p>
-                  <p className="text-xs text-primary/60">{user?.email}</p>
+                  <p className="text-sm font-medium text-primary truncate">{user?.name}</p>
+                  <p className="text-xs text-primary/60 truncate">{user?.email}</p>
                   <div className="mt-2">
                     <span className={`text-xs px-2 py-1 rounded-lg ${getRoleColor(user?.role || '')}`}>
                       {getRoleLabel(user?.role || '')}

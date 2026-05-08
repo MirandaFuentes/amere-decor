@@ -154,13 +154,14 @@ export default function ProductModal({ isOpen, onClose, onSave, product }: Produ
           {errors.quantity && <p className="text-red-500 text-xs mt-1">{errors.quantity}</p>}
 
           <FormInput
-            label="Valor Estimado (MXN)"
+            label="Costo (USD)"
             type="number"
             name="estimatedValue"
             value={formData.estimatedValue}
             onChange={handleChange}
-            placeholder="0"
+            placeholder="0.00"
             min="0"
+            step="0.01"
             required
           />
           {errors.estimatedValue && <p className="text-red-500 text-xs mt-1">{errors.estimatedValue}</p>}

@@ -185,13 +185,14 @@ export default function EventModal({ isOpen, onClose, onSave, event }: EventModa
           {errors.date && <p className="text-red-500 text-xs mt-1">{errors.date}</p>}
 
           <FormInput
-            label="Presupuesto Estimado (MXN)"
+            label="Presupuesto Estimado (USD)"
             type="number"
             name="budget"
             value={formData.budget}
             onChange={handleChange}
-            placeholder="0"
+            placeholder="0.00"
             min="0"
+            step="0.01"
             required
           />
           {errors.budget && <p className="text-red-500 text-xs mt-1">{errors.budget}</p>}

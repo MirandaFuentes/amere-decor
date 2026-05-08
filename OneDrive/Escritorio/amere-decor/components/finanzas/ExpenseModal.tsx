@@ -54,7 +54,7 @@ export default function ExpenseModal({ isOpen, onClose, onSave, expense }: Expen
     setErrors({});
   }, [expense, isOpen]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -111,13 +111,14 @@ export default function ExpenseModal({ isOpen, onClose, onSave, expense }: Expen
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
-            label="Monto (MXN)"
+            label="Monto (USD)"
             type="number"
             name="amount"
             value={formData.amount}
             onChange={handleChange}
-            placeholder="0"
+            placeholder="0.00"
             min="0"
+            step="0.01"
             required
           />
           {errors.amount && <p className="text-red-500 text-xs mt-1">{errors.amount}</p>}

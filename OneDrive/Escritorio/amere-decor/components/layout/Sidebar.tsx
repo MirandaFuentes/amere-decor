@@ -112,8 +112,8 @@ export default function Sidebar() {
       </aside>
 
       {/* Mobile Sidebar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-[#8E977D]/20 z-50">
-        <nav className="flex items-center justify-around py-2">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-[#8E977D]/20 z-50 safe-bottom">
+        <nav className="flex items-center justify-around py-2 safe-bottom">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -122,12 +122,12 @@ export default function Sidebar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all duration-300 ${
+                className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-all duration-300 min-w-0 flex-1 ${
                   isActive ? 'text-[#8E977D]' : 'text-primary/60 hover:text-[#8E977D]'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'fill-current' : ''}`} />
-                <span className="text-xs font-medium">{item.name}</span>
+                <Icon className={`w-5 h-5 ${isActive ? 'fill-current' : ''} flex-shrink-0`} />
+                <span className="text-xs font-medium truncate">{item.name}</span>
               </Link>
             );
           })}

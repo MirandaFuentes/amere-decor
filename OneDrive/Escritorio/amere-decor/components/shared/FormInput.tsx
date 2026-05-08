@@ -11,6 +11,11 @@ interface FormInputProps {
   required?: boolean;
   options?: { value: string; label: string }[];
   className?: string;
+  name?: string;
+  rows?: number;
+  min?: string | number;
+  max?: string | number;
+  step?: string | number;
 }
 
 export default function FormInput({
@@ -22,6 +27,11 @@ export default function FormInput({
   required = false,
   options = [],
   className = '',
+  name = '',
+  rows = 4,
+  min,
+  max,
+  step,
 }: FormInputProps) {
   const baseInputClasses = 'w-full px-4 py-3 rounded-xl border-2 border-accent/30 bg-white/50 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 placeholder:text-gray-400';
 
@@ -33,15 +43,17 @@ export default function FormInput({
       </label>
       {type === 'textarea' ? (
         <textarea
+          name={name}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           required={required}
-          rows={4}
+          rows={rows}
           className={`${baseInputClasses} resize-none`}
         />
       ) : type === 'select' ? (
         <select
+          name={name}
           value={value}
           onChange={onChange}
           required={required}
@@ -55,11 +67,15 @@ export default function FormInput({
         </select>
       ) : (
         <input
+          name={name}
           type={type}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           required={required}
+          min={min}
+          max={max}
+          step={step}
           className={baseInputClasses}
         />
       )}

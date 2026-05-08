@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Calendar, MapPin, ChevronRight } from 'lucide-react';
-import { formatDateShort } from '@/lib/utils/formatters';
+import { formatDateShort, formatCurrency } from '@/lib/utils/formatters';
 import { useApp } from '@/lib/context/AppContext';
 import Badge from '@/components/ui/Badge';
 

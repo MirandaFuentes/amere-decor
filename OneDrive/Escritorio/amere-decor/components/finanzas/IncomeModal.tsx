@@ -59,7 +59,7 @@ export default function IncomeModal({ isOpen, onClose, onSave, income }: IncomeM
     setErrors({});
   }, [income, isOpen]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
 
     // Update event name when event is selected
@@ -138,13 +138,14 @@ export default function IncomeModal({ isOpen, onClose, onSave, income }: IncomeM
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
-            label="Monto (MXN)"
+            label="Monto (USD)"
             type="number"
             name="amount"
             value={formData.amount}
             onChange={handleChange}
-            placeholder="0"
+            placeholder="0.00"
             min="0"
+            step="0.01"
             required
           />
           {errors.amount && <p className="text-red-500 text-xs mt-1">{errors.amount}</p>}

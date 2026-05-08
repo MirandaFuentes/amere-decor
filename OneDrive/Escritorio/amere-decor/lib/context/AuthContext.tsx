@@ -20,8 +20,13 @@ interface AuthContextType {
   isEditor: boolean;
 }
 
+// Tipo interno para usuarios con contraseña (solo para desarrollo)
+interface UserWithPassword extends User {
+  password: string;
+}
+
 // Usuarios predefinidos (en producción esto vendría de una base de datos)
-const USERS: User[] = [
+const USERS: UserWithPassword[] = [
   {
     id: '1',
     name: 'Amaré Decor',
