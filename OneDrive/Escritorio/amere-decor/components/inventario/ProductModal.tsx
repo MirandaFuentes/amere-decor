@@ -9,7 +9,7 @@ import { Product } from '@/lib/context/AppContext';
 interface ProductModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (product: Omit<Product, 'id' | 'createdAt'>) => void;
+  onSave: (product: Omit<Product, 'id' | 'created_at'>) => void;
   product?: Product;
 }
 

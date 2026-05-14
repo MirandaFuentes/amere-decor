@@ -25,9 +25,9 @@ export default function Eventos() {
   const filteredEvents = useMemo(() => {
     return events.filter(event => {
       const matchesSearch =
-        event.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.notes?.toLowerCase().includes(searchTerm.toLowerCase());
+        (event.clientName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.type || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.notes || '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = typeFilter === 'all' || event.type === typeFilter;
       const matchesStatus = statusFilter === 'all' || event.status === statusFilter;
 
@@ -38,8 +38,8 @@ export default function Eventos() {
   // Sort events by date
   const sortedEvents = useMemo(() => {
     return [...filteredEvents].sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
+      const dateA = new Date(a.date || a.event_date).getTime();
+      const dateB = new Date(b.date || b.event_date).getTime();
       return dateA - dateB; // Ascending order (upcoming first)
     });
   }, [filteredEvents]);
@@ -66,7 +66,7 @@ export default function Eventos() {
     }
   };
 
-  const handleSaveEvent = (eventData: Omit<Event, 'id' | 'createdAt'>) => {
+  const handleSaveEvent = (eventData: Omit<Event, 'id' | 'created_at'>) => {
     if (editingEvent) {
       updateEvent(editingEvent.id, eventData);
     } else {
@@ -77,11 +77,11 @@ export default function Eventos() {
 
   const getStatusVariant = (status: string): 'available' | 'in-use' | 'maintenance' => {
     switch (status) {
-      case 'confirmed':
+      case 'confirmado':
         return 'available';
-      case 'pending':
+      case 'pendiente':
         return 'maintenance';
-      case 'completed':
+      case 'completado':
         return 'in-use';
       default:
         return 'maintenance';
@@ -90,13 +90,13 @@ export default function Eventos() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'confirmed':
+      case 'confirmado':
         return 'text-green-600';
-      case 'pending':
+      case 'pendiente':
         return 'text-yellow-600';
-      case 'completed':
+      case 'completado':
         return 'text-blue-600';
-      case 'cancelled':
+      case 'cancelado':
         return 'text-red-500';
       default:
         return 'text-gray-600';
@@ -208,14 +208,14 @@ export default function Eventos() {
               <div className="bg-secondary/20 backdrop-blur-sm rounded-xl p-4">
                 <p className="text-sm text-primary/60 mb-1">Confirmados</p>
                 <p className="text-2xl font-bold text-green-600">
-                  {events.filter(e => e.status === 'confirmed').length}
+                  {events.filter(e => e.status === 'confirmado').length}
                 </p>
               </div>
 
               <div className="bg-secondary/20 backdrop-blur-sm rounded-xl p-4">
                 <p className="text-sm text-primary/60 mb-1">Pendientes</p>
                 <p className="text-2xl font-bold text-yellow-600">
-                  {events.filter(e => e.status === 'pending').length}
+                  {events.filter(e => e.status === 'pendiente').length}
                 </p>
               </div>
 
@@ -266,10 +266,10 @@ export default function Eventos() {
                     className="px-4 py-2 rounded-lg border-2 border-accent/30 bg-white/50 focus:border-primary outline-none text-sm"
                   >
                     <option value="all">Todos los estados</option>
-                    <option value="pending">Pendientes</option>
-                    <option value="confirmed">Confirmados</option>
-                    <option value="completed">Completados</option>
-                    <option value="cancelled">Cancelados</option>
+                    <option value="pendiente">Pendientes</option>
+                    <option value="confirmado">Confirmados</option>
+                    <option value="completado">Completados</option>
+                    <option value="cancelado">Cancelados</option>
                   </select>
                 </div>
 
@@ -338,7 +338,7 @@ export default function Eventos() {
                       {/* Date */}
                       <div className="flex items-center gap-2 text-sm text-primary/70 mb-3">
                         <Calendar className="w-4 h-4" />
-                        <span>{formatDateShort(event.date)}</span>
+                        <span>{formatDateShort(event.date || event.event_date)}</span>
                       </div>
 
                       {/* Budget and Items */}
@@ -349,10 +349,10 @@ export default function Eventos() {
                         </span>
                       </div>
 
-                      {event.items.length > 0 && (
+                      {(event.items?.length || 0) > 0 && (
                         <div className="flex items-center gap-2 text-sm text-primary/60">
                           <Users className="w-4 h-4" />
-                          <span>{event.items.length} productos asignados</span>
+                          <span>{event.items?.length || 0} productos asignados</span>
                         </div>
                       )}
 

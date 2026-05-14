@@ -63,20 +63,20 @@ export default function RecentEvents() {
               {/* Date Badge */}
               <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-primary/20 flex flex-col items-center justify-center">
                 <span className="text-xs font-medium text-primary/70">
-                  {new Date(event.date).toLocaleDateString('es-MX', { month: 'short' })}
+                  {new Date(event.date || event.event_date).toLocaleDateString('es-MX', { month: 'short' })}
                 </span>
                 <span className="text-lg font-bold text-primary">
-                  {new Date(event.date).getDate()}
+                  {new Date(event.date || event.event_date).getDate()}
                 </span>
               </div>
 
               {/* Event Info */}
               <div className="flex-1 min-w-0">
                 <h4 className="font-semibold text-primary truncate">{event.clientName}</h4>
-                <p className="text-sm text-primary/70">{getEventTypeLabel(event.type)}</p>
+                <p className="text-sm text-primary/70">{getEventTypeLabel(event.type || event.event_type)}</p>
                 <div className="flex items-center gap-3 mt-2">
                   <Badge variant={getEventStatusVariant(event.status)} size="sm">
-                    {event.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}
+                    {event.status === 'confirmado' ? 'Confirmado' : 'Pendiente'}
                   </Badge>
                   <span className="text-sm text-primary/60">
                     {formatCurrency(event.budget)}

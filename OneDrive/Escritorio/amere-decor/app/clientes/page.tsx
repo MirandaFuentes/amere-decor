@@ -40,14 +40,14 @@ export default function Clientes() {
       const clientEvents = getEventsByClient(client.id);
       const lastEvent = clientEvents[clientEvents.length - 1];
       if (!lastEvent) return false;
-      const lastEventDate = new Date(lastEvent.date);
+      const lastEventDate = new Date(lastEvent.event_date);
       const sixMonthsAgo = new Date();
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
       return lastEventDate >= sixMonthsAgo;
     }).length;
 
     const totalEvents = events.reduce((sum, event) => {
-      return sum + (events.filter(e => e.clientId === event.clientId).length > 0 ? 1 : 0);
+      return sum + (events.filter(e => e.client_id === event.client_id).length > 0 ? 1 : 0);
     }, 0);
 
     return {
@@ -79,7 +79,7 @@ export default function Clientes() {
     }
   };
 
-  const handleSaveClient = (clientData: Omit<Client, 'id' | 'createdAt'>) => {
+  const handleSaveClient = (clientData: Omit<Client, 'id' | 'created_at'>) => {
     if (editingClient) {
       updateClient(editingClient.id, clientData);
     } else {
@@ -88,8 +88,8 @@ export default function Clientes() {
     setIsModalOpen(false);
   };
 
-  const handleViewHistory = (clientId: string) => {
-    setSelectedClientId(clientId);
+  const handleViewHistory = (client_id: string) => {
+    setSelectedClientId(client_id);
   };
 
   return (
@@ -202,7 +202,7 @@ export default function Clientes() {
                       {clients.find(c => c.id === selectedClientId)?.name}
                     </h2>
                   </div>
-                  <ClientHistory clientId={selectedClientId} />
+                  <ClientHistory client_id={selectedClientId} />
                 </div>
               ) : (
                 /* Clients Grid */

@@ -54,7 +54,7 @@ export default function Inventario() {
     }
   };
 
-  const handleSaveProduct = (productData: Omit<Product, 'id' | 'createdAt'>) => {
+  const handleSaveProduct = (productData: Omit<Product, 'id' | 'created_at'>) => {
     if (editingProduct) {
       updateProduct(editingProduct.id, productData);
     } else {
@@ -164,14 +164,14 @@ export default function Inventario() {
               <div className="bg-secondary/20 backdrop-blur-sm rounded-xl p-4">
                 <p className="text-sm text-primary/60 mb-1">Valor Total</p>
                 <p className="text-2xl font-bold text-primary">
-                  {formatCurrency(products.reduce((sum, p) => sum + (p.estimatedValue * p.quantity), 0))}
+                  {formatCurrency(products.reduce((sum, p) => sum + ((p.estimatedValue || 0) * (p.quantity || 0)), 0))}
                 </p>
               </div>
 
               <div className="bg-secondary/20 backdrop-blur-sm rounded-xl p-4">
                 <p className="text-sm text-primary/60 mb-1">Stock Bajo</p>
                 <p className="text-2xl font-bold text-red-500">
-                  {products.filter(p => p.quantity < 5).length}
+                  {products.filter(p => (p.quantity || 0) < 5).length}
                 </p>
               </div>
 

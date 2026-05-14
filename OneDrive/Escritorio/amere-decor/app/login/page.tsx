@@ -19,12 +19,12 @@ export default function LoginPage() {
     setError('');
     setIsLoading(true);
 
-    const success = await login(email, password);
+    const result = await login(email, password);
 
-    if (success) {
+    if (result.success) {
       router.push('/');
     } else {
-      setError('Email o contraseña incorrectos');
+      setError(result.error || 'Email o contraseña incorrectos');
       setIsLoading(false);
     }
   };
@@ -121,11 +121,11 @@ export default function LoginPage() {
           {/* Credentials Info */}
           <div className="mt-6 pt-6 border-t border-[#8E977D]/20">
             <p className="text-xs text-center text-primary/60 mb-2">
-              Usuarios registrados:
+              Sistema de autenticación con Supabase
             </p>
             <div className="space-y-1 text-xs text-primary/70">
-              <p>• <strong>Admin:</strong> amare.2520mp@gmail.com / MeliAlly_2520#</p>
-              <p>• <strong>Editor:</strong> ampr0707@gmail.com / 12345678</p>
+              <p>• Usa tus credenciales de Supabase</p>
+              <p>• Contacta al admin para crear una cuenta</p>
             </div>
           </div>
         </div>

@@ -12,7 +12,7 @@ import { formatCurrency } from '@/lib/utils/formatters';
 interface EventModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (event: Omit<Event, 'id' | 'createdAt'>) => void;
+  onSave: (event: Omit<Event, 'id' | 'created_at'>) => void;
   event?: Event;
 }
 
@@ -53,15 +53,15 @@ export default function EventModal({ isOpen, onClose, onSave, event }: EventModa
   useEffect(() => {
     if (event) {
       setFormData({
-        clientId: event.clientId,
-        clientName: event.clientName,
-        date: event.date.split('T')[0],
-        type: event.type,
+        clientId: event.client_id || '',
+        clientName: event.clientName || '',
+        date: (event.date || event.event_date).split('T')[0],
+        type: event.type || event.event_type,
         budget: event.budget,
         status: event.status,
         notes: event.notes || '',
       });
-      setSelectedItems(event.items);
+      setSelectedItems(event.items || []);
     } else {
       setFormData({
         clientId: '',
@@ -69,7 +69,7 @@ export default function EventModal({ isOpen, onClose, onSave, event }: EventModa
         date: new Date().toISOString().split('T')[0],
         type: 'Otros',
         budget: 0,
-        status: 'pending',
+        status: 'pendiente',
         notes: '',
       });
       setSelectedItems([]);
@@ -122,9 +122,21 @@ export default function EventModal({ isOpen, onClose, onSave, event }: EventModa
     e.preventDefault();
     if (validate()) {
       onSave({
-        ...formData,
-        date: new Date(formData.date).toISOString(),
+        title: formData.clientName, // Using clientName as title for now
+        event_date: new Date(formData.date).toISOString().split('T')[0],
+        event_type: formData.type as any,
+        status: formData.status,
+        budget: Number(formData.budget),
+        description: formData.notes,
+        client_id: formData.clientId || undefined,
+        location: formData.notes,
         items: selectedItems,
+        // Add compatibility fields
+        clientId: formData.clientId,
+        clientName: formData.clientName,
+        date: new Date(formData.date).toISOString(),
+        type: formData.type,
+        notes: formData.notes,
       });
       onClose();
     }
@@ -166,7 +178,7 @@ export default function EventModal({ isOpen, onClose, onSave, event }: EventModa
             label="Tipo de Evento"
             type="select"
             name="type"
-            value={formData.type}
+            value={formData.type || 'Otros'}
             onChange={handleChange}
             options={eventTypes}
             required

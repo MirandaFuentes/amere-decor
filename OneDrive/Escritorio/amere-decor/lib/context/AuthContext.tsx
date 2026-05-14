@@ -1,119 +1,135 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+import type { User } from '@supabase/supabase-js';
+import type { Database } from '@/types/supabase';
 
-interface User {
+interface UserProfile {
   id: string;
-  name: string;
   email: string;
+  full_name: string | null;
   role: 'admin' | 'editor';
-  avatar?: string;
+  avatar_url: string | null;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  logout: () => void;
+  userProfile: UserProfile | null;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => Promise<void>;
   isAuthenticated: boolean;
   isAdmin: boolean;
   isEditor: boolean;
+  isLoading: boolean;
 }
-
-// Tipo interno para usuarios con contraseña (solo para desarrollo)
-interface UserWithPassword extends User {
-  password: string;
-}
-
-// Usuarios predefinidos (en producción esto vendría de una base de datos)
-const USERS: UserWithPassword[] = [
-  {
-    id: '1',
-    name: 'Amaré Decor',
-    email: 'amare.2520mp@gmail.com',
-    role: 'admin',
-    password: 'MeliAlly_2520#', // En producción usar hash
-  },
-  {
-    id: '2',
-    name: 'Editor Amaré',
-    email: 'ampr0707@gmail.com',
-    role: 'editor',
-    password: '12345678',
-  },
-];
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Cargar usuario del localStorage al iniciar
+  const supabase = createClient();
+
   useEffect(() => {
-    const storedUser = localStorage.getItem('amere-user');
-    if (storedUser) {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
-      } catch (error) {
-        console.error('Error parsing user from localStorage:', error);
-        localStorage.removeItem('amere-user');
+    // Get initial session
+    const getInitialSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (session?.user) {
+        setUser(session.user);
+        await fetchUserProfile(session.user.id);
       }
-    }
-    setIsLoading(false);
-  }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    // Simular delay de red
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    // Buscar usuario por email
-    const foundUser = USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
-
-    if (!foundUser) {
-      return false;
-    }
-
-    // Verificar contraseña
-    if (foundUser.password !== password) {
-      return false;
-    }
-
-    // Crear objeto de usuario sin contraseña
-    const userWithoutPassword: User = {
-      id: foundUser.id,
-      name: foundUser.name,
-      email: foundUser.email,
-      role: foundUser.role,
+      setIsLoading(false);
     };
 
-    setUser(userWithoutPassword);
-    localStorage.setItem('amere-user', JSON.stringify(userWithoutPassword));
+    getInitialSession();
 
-    // También guardar en cookie para middleware
-    document.cookie = 'amere-user=true; path=/; max-age=86400'; // 24 horas
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (session?.user) {
+          setUser(session.user);
+          await fetchUserProfile(session.user.id);
+        } else {
+          setUser(null);
+          setUserProfile(null);
+        }
+        setIsLoading(false);
+      }
+    );
 
-    return true;
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const fetchUserProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setUserProfile(data);
+      }
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+    }
   };
 
-  const logout = () => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Error al iniciar sesión. Por favor intenta nuevamente.'
+      };
+    }
+  };
+
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem('amere-user');
-    document.cookie = 'amere-user=; path=/; max-age=0'; // Eliminar cookie
+    setUserProfile(null);
   };
 
   const value: AuthContextType = {
     user,
+    userProfile,
     login,
     logout,
     isAuthenticated: !!user,
-    isAdmin: user?.role === 'admin',
-    isEditor: user?.role === 'editor' || user?.role === 'admin',
+    isAdmin: userProfile?.role === 'admin',
+    isEditor: userProfile?.role === 'editor' || userProfile?.role === 'admin',
+    isLoading,
   };
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center">Cargando...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-50 to-purple-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Cargando...</p>
+        </div>
+      </div>
+    );
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -126,13 +142,3 @@ export function useAuth() {
   }
   return context;
 }
-
-// Exportar usuarios para referencia (solo para desarrollo)
-export const getCredentials = () => {
-  return USERS.map(u => ({
-    email: u.email,
-    password: u.password,
-    name: u.name,
-    role: u.role,
-  }));
-};

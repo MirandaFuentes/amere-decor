@@ -7,23 +7,23 @@ import { Calendar, DollarSign, Package, FileText, TrendingUp } from 'lucide-reac
 import Badge from '@/components/ui/Badge';
 
 interface ClientHistoryProps {
-  clientId: string;
+  client_id: string;
 }
 
-export default function ClientHistory({ clientId }: ClientHistoryProps) {
+export default function ClientHistory({ client_id }: ClientHistoryProps) {
   const { events, calculateEventProfit } = useApp();
 
   // Get events for this client
   const clientEvents = useMemo(() => {
     return events
-      .filter(event => event.clientId === clientId)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [events, clientId]);
+      .filter(event => event.client_id === client_id)
+      .sort((a, b) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime());
+  }, [events, client_id]);
 
   // Calculate statistics
   const stats = useMemo(() => {
     const totalEvents = clientEvents.length;
-    const completedEvents = clientEvents.filter(e => e.status === 'completed').length;
+    const completadoEvents = clientEvents.filter(e => e.status === 'completado').length;
     const totalSpent = clientEvents.reduce((sum, e) => sum + e.budget, 0);
     const avgBudget = totalEvents > 0 ? totalSpent / totalEvents : 0;
 
@@ -34,7 +34,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
 
     return {
       totalEvents,
-      completedEvents,
+      completadoEvents,
       totalSpent,
       avgBudget,
       totalProfit,
@@ -47,7 +47,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
         return 'available';
       case 'pending':
         return 'maintenance';
-      case 'completed':
+      case 'completado':
         return 'in-use';
       default:
         return 'maintenance';
@@ -58,7 +58,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
     const labels: { [key: string]: string } = {
       pending: 'Pendiente',
       confirmed: 'Confirmado',
-      completed: 'Completado',
+      completado: 'Completado',
       cancelled: 'Cancelado',
     };
     return labels[status] || status;
@@ -76,7 +76,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
 
         <div className="bg-green-100 rounded-lg p-4 text-center">
           <TrendingUp className="w-6 h-6 text-green-600 mx-auto mb-2" />
-          <p className="text-2xl font-bold text-green-600">{stats.completedEvents}</p>
+          <p className="text-2xl font-bold text-green-600">{stats.completadoEvents}</p>
           <p className="text-xs text-green-700">Completados</p>
         </div>
 
@@ -123,7 +123,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
                     </h4>
                     <div className="flex items-center gap-2 text-sm text-primary/70">
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>{formatDate(event.date)}</span>
+                      <span>{formatDate(event.date || event.event_date)}</span>
                     </div>
                   </div>
                   <Badge variant={getStatusVariant(event.status)} size="sm">
@@ -141,7 +141,7 @@ export default function ClientHistory({ clientId }: ClientHistoryProps) {
                   <div>
                     <p className="text-primary/60 mb-1">Productos Asignados</p>
                     <p className="font-semibold text-primary">
-                      {event.items.length} productos
+                      {event.items?.length || 0} productos
                     </p>
                   </div>
                 </div>

@@ -11,7 +11,7 @@ import { Mail, Phone, MapPin, FileText } from 'lucide-react';
 interface ClientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (client: Omit<Client, 'id' | 'createdAt'>) => void;
+  onSave: (client: Omit<Client, 'id' | 'created_at'>) => void;
   client?: Client;
 }
 

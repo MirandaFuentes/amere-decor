@@ -1,23 +1,19 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { updateSession } from '@/lib/supabase/middleware'
+import { type NextRequest } from 'next/server'
 
-export function middleware(request: NextRequest) {
-  const isAuthPage = request.nextUrl.pathname === '/login';
-  const token = request.cookies.get('amere-user');
-
-  // Si está en login page y ya está autenticado, redirigir al home
-  if (isAuthPage && token) {
-    return NextResponse.redirect(new URL('/', request.url));
-  }
-
-  // Si no está en login page y no está autenticado, redirigir al login
-  if (!isAuthPage && !token) {
-    return NextResponse.redirect(new URL('/login', request.url));
-  }
-
-  return NextResponse.next();
+export async function middleware(request: NextRequest) {
+  return await updateSession(request)
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.png|logo-new.png).*)'],
-};
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * Feel free to modify this pattern to include more paths.
+     */
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
+}
